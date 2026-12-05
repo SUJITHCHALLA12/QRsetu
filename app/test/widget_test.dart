@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qrsetu/main.dart';
 
 void main() {
-  testWidgets('QRSetu home shows the converter entry points',
+  testWidgets('QRsetu home shows the converter entry points',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const QRSetuApp());
+    await tester.pumpWidget(const QRsetuApp());
 
-    expect(find.text('QRSetu'), findsOneWidget);
+    expect(find.text('QRsetu'), findsOneWidget);
     expect(find.text('Scan with camera'), findsOneWidget);
     expect(find.text('Pick from gallery'), findsOneWidget);
     expect(find.text('Paste payload'), findsOneWidget);

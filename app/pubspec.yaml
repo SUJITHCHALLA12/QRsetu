@@ -1,5 +1,5 @@
 name: qrsetu
-description: "QRSetu — convert an iPhone-pay / app-only payment QR into a standard UPI QR that PhonePe, GPay and Paytm can scan."
+description: "QRsetu — convert an iPhone-pay / app-only payment QR into a standard UPI QR that PhonePe, GPay and Paytm can scan."
 publish_to: 'none'
 
 version: 2.0.0+2

@@ -44,7 +44,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Text(
-                    'Point at any payment QR — QRSetu reads it on this phone, nothing is uploaded.',
+                    'Point at any payment QR — QRsetu reads it on this phone, nothing is uploaded.',
                     style: TextStyle(color: Colors.white),
                     textAlign: TextAlign.center,
                   ),

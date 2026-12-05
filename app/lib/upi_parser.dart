@@ -1,6 +1,6 @@
-/// UPI payload parsing for QRSetu.
+/// UPI payload parsing for QRsetu.
 ///
-/// This is a Dart port of the parser in the QRSetu web app (index.html,
+/// This is a Dart port of the parser in the QRsetu web app (index.html,
 /// `parsePayload` / `buildLink` / `isValidPa`). Keep the two in sync: the
 /// web app is the reference behaviour.
 ///

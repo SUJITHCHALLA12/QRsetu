@@ -13,16 +13,16 @@ import 'scanner_screen.dart';
 import 'upi_parser.dart';
 
 void main() {
-  runApp(const QRSetuApp());
+  runApp(const QRsetuApp());
 }
 
-class QRSetuApp extends StatelessWidget {
-  const QRSetuApp({super.key});
+class QRsetuApp extends StatelessWidget {
+  const QRsetuApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'QRSetu',
+      title: 'QRsetu',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.teal,
@@ -213,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
             PayloadKind.webLink,
             'This QR can\'t be converted directly. It only contains a website link, '
             'no UPI ID inside. Open the link once — if that page shows a UPI ID or a '
-            'UPI QR, run that through QRSetu. If it never shows one, this payment has '
+            'UPI QR, run that through QRsetu. If it never shows one, this payment has '
             'no PhonePe form.',
             rawShown: parsed.raw,
           );
@@ -222,8 +222,8 @@ class _HomeScreenState extends State<HomeScreen> {
             PayloadKind.walletOrSigned,
             'This looks like a closed-wallet or signed/dynamic QR. Its payment '
             'details are locked inside one app or encrypted, so there is no UPI ID '
-            'to extract — and QRSetu won\'t fake one. If the app that issued it '
-            'shows a UPI ID or a standard UPI QR, run that through QRSetu instead.',
+            'to extract — and QRsetu won\'t fake one. If the app that issued it '
+            'shows a UPI ID or a standard UPI QR, run that through QRsetu instead.',
             rawShown: parsed.raw,
           );
         case PayloadKind.unknown:
@@ -231,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
             PayloadKind.unknown,
             'Couldn\'t find a UPI ID in this QR. The decoded text is shown below. '
             'If you know the UPI ID (like name@okaxis), type it directly in the '
-            'form and QRSetu will build the QR from it.',
+            'form and QRsetu will build the QR from it.',
             rawShown: parsed.raw,
           );
       }
@@ -286,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final link = _link;
     final paInvalid = _pa.text.trim().isNotEmpty && !isValidPa(_pa.text);
     return Scaffold(
-      appBar: AppBar(title: const Text('QRSetu')),
+      appBar: AppBar(title: const Text('QRsetu')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -520,7 +520,7 @@ class _ShareCard extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           const Text(
-            'Scan with any UPI app • Made with QRSetu',
+            'Scan with any UPI app • Made with QRsetu',
             style: TextStyle(color: Colors.black54, fontSize: 11),
           ),
         ],
