@@ -48,11 +48,32 @@ Decoding happens **on your device, in the browser**. Your QR images and payment 
 - Downloadable share card with the converted QR
 - Clear "can't convert this QR" explanation for web-link and closed-wallet QRs
 
+## Mobile app
+
+QRSetu is not limited to the web — the same converter also ships as an
+**Android app**, built with Flutter. The code lives in
+[`app/`](app/) in this repo.
+
+- Scan a payment QR with the camera, pick a QR image from the gallery, or
+  paste a raw payload — same three inputs as the web version.
+- Same parser, same rules: UPI payloads convert, web-link-only and
+  closed-wallet/signed QRs get the honest "can't convert this QR"
+  explanation. Decoding happens on the phone; nothing is uploaded.
+- Edit the UPI ID, name, amount and note, then copy the UPI link, open it
+  in a UPI app, or share the generated QR as an image card.
+
+Every change under `app/` is built by CI (GitHub Actions,
+`.github/workflows/build-app.yml`), and the resulting APK is published to
+this repo's **`latest` release** as **`qrsetu.apk`**. Builds are currently
+debug-signed; stable signing switches on automatically once a keystore is
+added as repo secrets (`KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_ALIAS`,
+`KEY_PASSWORD`) — the workflow and the Gradle config already support it.
+
 ## Roadmap
 
 - **v1** — Web app: scan / upload / paste → convert → standard UPI QR. ✅ *Done (4 Dec 2026)*
 - **v1.1** — Field-test against a real iPhone-pay QR end to end.
-- **v2** — Flutter mobile app (Android first).
+- **v2** — Flutter mobile app (Android first). ✅ *Built (5 Dec 2026) — see Mobile app above.*
 - **v2.1** — Shop mode: a counter-ready QR a shop can print and keep.
 
 ## Why it matters
