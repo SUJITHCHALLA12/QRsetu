@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>QRSetu — iPhone Pay QR to PhonePe QR Converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#FFFBF2; --bg2:#FFF6E6; --surface:#FFFFFF; --surface2:#FFFBEB;
+  --ink:#171512; --muted:#6B645A; --line:#E8DDD0; --line2:#EDE6DA;
+  --teal:#0F766E; --teal-dark:#115E59; --teal-light:#CCFBF1;
+  --amber:#D97706; --amber-light:#FEF3C7;
+  --purple:#5F259F; --green:#15803D; --red:#DC2626; --red-bg:#FEF2F2;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 8px 30px rgba(23,21,18,.08), 0 1px 3px rgba(23,21,18,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121110; --bg2:#1A1815; --surface:#1E1C19; --surface2:#26221E; --ink:#F5F0E8; --muted:#A8A099; --line:#33302B; --line2:#2A2723; --teal:#2DD4BF; --teal-dark:#5EEAD4; --teal-light:#134E4A; --amber-light:#451A03; --shadow:0 8px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+button,[role="button"],select,input,textarea{font:inherit}
+button{min-height:44px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* LAYOUT */
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.bridge-mark{width:46px;height:46px;border-radius:13px;background:var(--ink);color:#FFFBF2;display:grid;place-items:center;font-weight:800;font-size:22px;letter-spacing:-.02em;flex-shrink:0}
+.brand h1{font-size:28px;line-height:1;margin:0;letter-spacing:-.03em;font-weight:800}
+.brand h1 span{color:var(--teal)}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--muted);font-weight:500}
+.live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+
+/* HERO */
+.hero{padding:18px 0 18px;display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+.hero h2{font-size:42px;line-height:1.08;letter-spacing:-.04em;margin:8px 0 12px;font-weight:800}
+.hero h2 em{font-style:normal;color:var(--teal);background:var(--teal-light);padding:2px 8px 4px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1}
+.hero p.lead{font-size:17px;line-height:1.6;color:#3A3530;margin:0;max-width:560px}
+@media(prefers-color-scheme:dark){.hero p.lead{color:#D6CFC4}}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.tag.purple{border-color:#DDD6FE;color:var(--purple);background:#F5F3FF}
+@media(prefers-color-scheme:dark){.tag.purple{background:#2E1065;color:#DDD6FE;border-color:#4C1D95}}
+.explainer{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.explainer h3{margin:0 0 8px;font-size:15px}
+.explainer p{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
+.explainer p+p{margin-top:8px}
+.explainer strong{color:var(--ink)}
+
+/* BRIDGE VISUAL */
+.bridge{display:flex;align-items:center;gap:0;margin:6px 0 20px;background:var(--ink);color:#FFFBF2;border-radius:16px;padding:14px 16px;overflow:hidden}
+.bridge-node{flex:1;text-align:center}
+.bridge-node b{display:block;font-size:13px;letter-spacing:.02em}
+.bridge-node span{font-size:12px;opacity:.75}
+.bridge-line{flex:1.2;height:2px;background:repeating-linear-gradient(90deg,#F59E0B 0 8px,transparent 8px 14px);position:relative;margin:0 8px}
+.bridge-line:after{content:"›";position:absolute;right:-2px;top:50%;transform:translateY(-52%);font-size:20px;color:#F59E0B}
+
+/* TOOL GRID */
+.tool{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:18px 18px 0;display:flex;gap:12px;align-items:flex-start}
+.step{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0;margin-top:2px}
+.card-head h3{margin:0;font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.card-head p{margin:4px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.card-body{padding:16px 18px 18px}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line2);padding:5px;border-radius:999px;margin-bottom:14px;flex-wrap:wrap}
+.tab{flex:1;min-width:fit-content;border:0;background:transparent;padding:9px 12px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.tab.active{background:var(--ink);color:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.panel{display:none}.panel.active{display:block}
+
+/* Dropzone */
+.drop{border:1.8px dashed #CFC4B2;border-radius:16px;background:var(--surface2);padding:22px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.drag{border-color:var(--teal);background:var(--teal-light)}
+.drop strong{display:block;font-size:15px}
+.drop span{font-size:13px;color:var(--muted)}
+.drop input{display:none}
+.thumb{margin-top:12px;display:none;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left}
+.thumb img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:white;border:1px solid var(--line)}
+.thumb b{font-size:13px;display:block;word-break:break-all}
+.thumb span{font-size:12px;color:var(--muted)}
+
+textarea,input[type="text"],input[type="number"]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 13px;outline:none}
+textarea:focus,input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+textarea{resize:vertical;min-height:96px;font-size:13px;line-height:1.5}
+label{font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);display:block;margin:14px 0 6px}
+label:first-child{margin-top:0}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.btn{border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;text-decoration:none;min-height:46px}
+.btn-primary{background:var(--teal);color:white}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-dark{background:var(--ink);color:var(--bg)}
+.btn-outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-purple{background:var(--purple);color:white}
+.btn-full{width:100%}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1}
+
+.video-wrap{display:none;border-radius:14px;overflow:hidden;background:#000;position:relative}
+.video-wrap.open{display:block}
+video{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.scan-line{position:absolute;inset:18% 12%;border:2px solid #F59E0B;border-radius:12px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+
+/* Status */
+.status{border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.55;margin-top:14px;display:none}
+.status.show{display:block}
+.status.ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D}
+.status.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#78350F}
+.status.err{background:var(--red-bg);border:1px solid #FECACA;color:#7F1D1D}
+@media(prefers-color-scheme:dark){.status.ok{background:#052E16;color:#BBF7D0;border-color:#166534}.status.warn{background:#451A03;color:#FDE68A;border-color:#92400E}.status.err{background:#450A0A;color:#FECACA;border-color:#7F1D1D}}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.badge.green{background:var(--green);color:white}.badge.amber{background:var(--amber);color:white}.badge.red{background:var(--red);color:white}
+
+/* Output QR */
+.qr-stage{background:radial-gradient(600px 300px at 50% 0%, var(--amber-light), transparent), var(--surface2);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.qr-frame{background:white;padding:14px;border-radius:16px;display:inline-block;box-shadow:0 10px 30px rgba(0,0,0,.12);border:1px solid #EDE8E0;line-height:0}
+.qr-frame canvas{width:232px !important;height:232px !important}
+.qr-meta{margin-top:12px}
+.qr-meta b{font-size:15px}
+.qr-meta p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.apps{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.app-chip{font-size:12px;font-weight:700;padding:6px 9px;border-radius:999px;background:white;border:1px solid var(--line);color:#171512}
+.app-chip.pp{background:var(--purple);color:white;border-color:var(--purple)}
+.link-box{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:left;word-break:break-all;font-size:12.5px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-error{font-size:12px;color:var(--red);margin-top:4px;display:none}
+
+/* Sections */
+.section{margin-top:28px}
+.section h3.title{font-size:22px;letter-spacing:-.03em;margin:0 0 6px}
+.section p.sub{margin:0;color:var(--muted);font-size:14.5px;max-width:680px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mini h4{margin:0 0 6px;font-size:15px}
+.mini p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6}
+.num{width:28px;height:28px;border-radius:50%;background:var(--amber-light);color:var(--amber);display:grid;place-items:center;font-weight:800;font-size:13px;margin-bottom:10px;border:1px solid #FDE68A}
+
+.compat{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.compat-card{border-radius:16px;padding:16px;border:1px solid var(--line)}
+.compat-card.yes{background:#F0FDF4;border-color:#BBF7D0}
+.compat-card.no{background:#FFFBEB;border-color:#FDE68A}
+@media(prefers-color-scheme:dark){.compat-card.yes{background:#052E16;border-color:#166534}.compat-card.no{background:#1C1917;border-color:#78350F}}
+.compat-card h4{margin:0 0 8px;font-size:15px}
+.compat-card ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.compat-card li b{color:var(--ink)}
+
+/* Plan */
+.plan{background:var(--ink);color:#FFFBF2;border-radius:20px;padding:22px;margin-top:28px}
+.plan h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.plan p{opacity:.8;font-size:14px;line-height:1.6;margin:6px 0 0;max-width:700px}
+.plan-list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan-list li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 13px;display:flex;gap:10px;align-items:flex-start}
+.check{width:22px;height:22px;border-radius:50%;background:#22C55E;color:white;display:grid;place-items:center;font-size:12px;flex-shrink:0;margin-top:1px;font-weight:800}
+.check.todo{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:transparent}
+.plan-list b{font-size:13.5px;display:block;line-height:1.3}
+.plan-list span{font-size:12.5px;opacity:.75;line-height:1.5;display:block;margin-top:2px}
+
+.faq{display:grid;gap:10px;margin-top:16px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+summary{font-weight:700;cursor:pointer;font-size:14.5px;min-height:36px;display:flex;align-items:center}
+details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
+.footer{margin-top:28px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6;padding:0 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .hero h2{font-size:34px}
+  .tool{grid-template-columns:1fr}
+  .cols3{grid-template-columns:1fr}
+  .compat{grid-template-columns:1fr}
+  .plan-list{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .bridge{flex-direction:column;gap:10px;text-align:center}
+  .bridge-line{width:2px;height:28px;flex:none;background:repeating-linear-gradient(180deg,#F59E0B 0 8px,transparent 8px 14px)}
+  .bridge-line:after{right:auto;left:50%;top:auto;bottom:-6px;transform:translateX(-50%) rotate(90deg)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Header (content heading, not app chrome) -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="bridge-mark">से</div>
+      <div>
+        <h1>QR<span>Setu</span></h1>
+        <p>Setu = bridge • Any payment QR → PhonePe QR</p>
+      </div>
+    </div>
+    <div class="live-pill"><span class="dot"></span> Converter live — runs 100% in your browser</div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)">For Sujith • Project QRSetu • 4 Dec 2026</div>
+      <h2>Got an iPhone Pay QR?<br>Make it a <em>PhonePe QR</em> in seconds.</h2>
+      <p class="lead">Drop in any payment QR — from iPhone, a screenshot, or a shop board. QRSetu reads what's inside it, pulls out the UPI ID, and rebuilds a clean, standard UPI QR that PhonePe, GPay, Paytm and BHIM all scan the same way.</p>
+      <div class="hero-tags">
+        <span class="tag purple">✓ Works in PhonePe</span>
+        <span class="tag">✓ Also GPay • Paytm • BHIM</span>
+        <span class="tag">✓ No upload to server</span>
+        <span class="tag">✓ Edit amount before you share</span>
+      </div>
+    </div>
+    <div class="explainer">
+      <h3>Is this actually possible? Yes — with one condition.</h3>
+      <p>A QR is just text. Most Indian payment QRs hide a UPI link inside: <span class="mono" style="font-size:12px">upi://pay?pa=name@bank&amp;pn=Name</span>. If that's inside your QR, conversion is <strong>100% doable</strong> — decode, extract, re-encode.</p>
+      <p>If the QR only holds a <strong>website link</strong> (Razorpay / payment page) or a <strong>closed wallet code</strong> with no UPI ID inside, there's nothing to convert — and QRSetu will tell you that honestly instead of faking a QR.</p>
+    </div>
+  </div>
+
+  <div class="bridge" aria-hidden="true">
+    <div class="bridge-node"><b>📱 iPhone / Any QR</b><span>Screenshot, photo, or file</span></div>
+    <div class="bridge-line"></div>
+    <div class="bridge-node"><b>🌉 QRSetu decodes it</b><span>Finds pa= • pn= • am= inside</span></div>
+    <div class="bridge-line"></div>
+    <div class="bridge-node"><b>🟣 PhonePe QR</b><span>Standard UPI / Bharat QR</span></div>
+  </div>
+
+  <!-- TOOL -->
+  <div class="tool" id="converter">
+    <!-- LEFT: SOURCE -->
+    <section class="card" aria-label="Source QR">
+      <div class="card-head">
+        <div class="step">1</div>
+        <div><h3>Bring your source QR</h3><p>Upload a screenshot, scan with camera, or paste the text hidden inside the QR.</p></div>
+      </div>
+      <div class="card-body">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="upload">Upload image</button>
+          <button class="tab" data-tab="camera">Camera scan</button>
+          <button class="tab" data-tab="paste">Paste text</button>
+        </div>
+
+        <div class="panel active" id="panel-upload">
+          <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="Upload QR image">
+            <strong>Tap to upload or drop QR image here</strong>
+            <span>PNG, JPG, screenshot from iPhone / gallery — decoded locally</span>
+            <input type="file" id="fileInput" accept="image/*">
+          </div>
+          <div class="thumb" id="thumbBox">
+            <img id="thumbImg" alt="Uploaded QR preview">
+            <div><b id="thumbName">image.png</b><span id="thumbMeta">Ready to decode</span></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn-outline" id="trySampleBtn">Try a sample UPI QR text</button>
+            <button class="btn btn-outline" id="tryLinkBtn">Try a web-link QR (won't convert)</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-camera">
+          <div class="video-wrap" id="videoWrap"><video id="video" playsinline muted></video><div class="scan-line"></div></div>
+          <p class="hint" id="camHint">Point your camera at the QR. On phone, this uses the back camera. Nothing is recorded or sent anywhere.</p>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-dark" id="startCamBtn">Start camera scan</button>
+            <button class="btn btn-outline" id="stopCamBtn" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-paste">
+          <label for="rawInput">Raw QR content / UPI link</label>
+          <textarea id="rawInput" class="mono" placeholder="Paste here, e.g.&#10;upi://pay?pa=yourname@okhdfcbank&pn=Your%20Name&am=150&cu=INR"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-primary btn-full" id="parseBtn">Decode &amp; convert →</button>
+          </div>
+          <p class="hint">Tip: On iPhone, long-press a QR photo in Photos → it often shows the link underneath. Paste that link here.</p>
+        </div>
+
+        <div class="status" id="statusBox" role="status"></div>
+
+        <div id="decodedBox" style="display:none;margin-top:14px">
+          <span class="badge" id="typeBadge">UPI PAYLOAD</span>
+          <div class="link-box mono" id="decodedText"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: OUTPUT -->
+    <section class="card" aria-label="PhonePe QR output">
+      <div class="card-head">
+        <div class="step" style="background:var(--purple)">2</div>
+        <div><h3>Your PhonePe-ready QR</h3><p>This is a standard UPI QR — PhonePe doesn't use a special format. Edit anything, the QR updates live.</p></div>
+      </div>
+      <div class="card-body">
+        <div class="grid2">
+          <div>
+            <label for="fPa">UPI ID (pa) *</label>
+            <input type="text" id="fPa" placeholder="e.g. sujith@okhdfcbank" autocomplete="off" spellcheck="false">
+            <div class="field-error" id="errPa">Enter a valid UPI ID like name@bank</div>
+          </div>
+          <div>
+            <label for="fPn">Payee name (pn)</label>
+            <input type="text" id="fPn" placeholder="e.g. Sujith Kumar">
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label for="fAm">Amount ₹ (am) — optional</label>
+            <input type="number" id="fAm" placeholder="Optional — e.g. 250" min="1" step="0.01" inputmode="decimal">
+          </div>
+          <div>
+            <label for="fTn">Note (tn) — optional</label>
+            <input type="text" id="fTn" placeholder="e.g. For chai">
+          </div>
+        </div>
+
+        <div class="qr-stage" style="margin-top:16px">
+          <div class="qr-frame"><canvas id="qrCanvas" width="232" height="232"></canvas></div>
+          <div class="qr-meta">
+            <b id="qrTitle">Enter a UPI ID to generate your QR</b>
+            <p id="qrSub">Your QR will appear here — scan it with PhonePe to test</p>
+          </div>
+          <div class="apps">
+            <span class="app-chip pp">PhonePe ✓</span>
+            <span class="app-chip">Google Pay ✓</span>
+            <span class="app-chip">Paytm ✓</span>
+            <span class="app-chip">BHIM ✓</span>
+            <span class="app-chip">Any UPI app ✓</span>
+          </div>
+        </div>
+
+        <div class="link-box mono" id="upiLinkBox">upi://pay?pa=…</div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-purple" id="downloadBtn" disabled>⬇ Download PNG</button>
+          <button class="btn btn-outline" id="copyBtn" disabled>Copy UPI link</button>
+        </div>
+        <a class="btn btn-dark btn-full" id="openUpiBtn" href="#" style="margin-top:8px;display:none">Open in UPI app on this phone →</a>
+        <p class="hint">Download gives you a shareable card with the QR + UPI ID + name — print it, WhatsApp it, or stick it on a shop counter. The payer can edit the amount in their app if you left it blank.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section">
+    <h3 class="title">How the conversion actually works</h3>
+    <p class="sub">No magic, no trick — just reading the standard that's already inside the QR.</p>
+    <div class="cols3">
+      <div class="mini"><div class="num">1</div><h4>Decode</h4><p>The image is read pixel-by-pixel in your browser with jsQR. Out comes plain text — usually a <span class="mono" style="font-size:12px">upi://pay?…</span> link. Your image never leaves the device.</p></div>
+      <div class="mini"><div class="num">2</div><h4>Parse</h4><p>QRSetu extracts <b>pa</b> (UPI ID), <b>pn</b> (name), <b>am</b> (amount), <b>tn</b> (note). If the QR is a Bharat QR, the same UPI fields are pulled from its EMV payload.</p></div>
+      <div class="mini"><div class="num">3</div><h4>Re-encode</h4><p>A fresh, clean UPI link is built and drawn as a new QR at high error-correction. Because PhonePe scans standard UPI, this new QR <b>is</b> a PhonePe QR.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3 class="title">What converts — and what honestly can't</h3>
+    <div class="compat">
+      <div class="compat-card yes">
+        <h4>✓ Converts cleanly</h4>
+        <ul>
+          <li><b>UPI QRs</b> from any app — GPay, Paytm, BHIM, bank apps</li>
+          <li><b>Bharat QR / UPI QR boards</b> in shops</li>
+          <li><b>iPhone screenshots</b> where the QR encodes a UPI link</li>
+          <li><b>Plain UPI ID</b> typed or pasted (name@bank)</li>
+        </ul>
+      </div>
+      <div class="compat-card no">
+        <h4>⚠ Can't be converted — QRSetu will say so</h4>
+        <ul>
+          <li><b>Payment-page links only</b> — Razorpay/Stripe URL with no UPI ID inside</li>
+          <li><b>Closed wallet QRs</b> — wallet-balance-only codes</li>
+          <li><b>Dynamic / signed bank QRs</b> — encrypted, expiring payloads</li>
+          <li><b>Foreign QRs</b> — Apple Pay / Alipay etc. with no UPI address</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="plan">
+    <h3>📋 Marked in your plan — QRSetu roadmap</h3>
+    <p>Added 4 Dec 2026 at your word. This web version is v1 and is live right here. The rest is parked in order — say the word when you want the next step.</p>
+    <ul class="plan-list">
+      <li><span class="check">✓</span><div><b>v1 — Web converter (this page)</b><span>Upload / camera / paste → parse UPI → regenerate PhonePe QR + download card. Done.</span></div></li>
+      <li><span class="check todo">2</span><div><b>v1.1 — Polish &amp; test with a real iPhone QR</b><span>You send one real “iPhone Pay” QR photo, we verify what’s inside it and tune the parser for that exact format.</span></div></li>
+      <li><span class="check todo">3</span><div><b>v2 — Flutter app (your stack)</b><span>Same logic as a Flutter page: scan → convert → save/share. Reuses Campus Connect’s camera/QR learnings.</span></div></li>
+      <li><span class="check todo">4</span><div><b>v2.1 — Batch &amp; shop mode</b><span>Save converted QRs with labels, print-ready A5 board, amount presets for shops.</span></div></li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3 class="title">Quick questions</h3>
+    <div class="faq">
+      <details><summary>Is a “PhonePe QR” different from a normal UPI QR?</summary><p>No. PhonePe, GPay, Paytm and BHIM all scan the same NPCI UPI / Bharat QR standard. PhonePe shows its purple branding around it, but the QR in the middle is standard. That's why converting = re-encoding as standard UPI.</p></details>
+      <details><summary>What if the amount is locked in the original QR?</summary><p>If the source QR has <span class="mono">am=</span>, QRSetu carries it over — but you can change or clear it above before sharing. Clear it if you want the payer to type their own amount.</p></details>
+      <details><summary>Is my QR / UPI ID sent to a server?</summary><p>No. Decoding and generation happen entirely in this page on your device. You can even load the page and go offline — the converter still works (after the QR libraries have loaded once).</p></details>
+      <details><summary>It said “web link only” — what now?</summary><p>Open that link once — the payment page sometimes shows a UPI ID or its own UPI QR. Grab that QR / ID and run it through QRSetu again. If the page never exposes a UPI ID, that payment genuinely can't become a PhonePe QR.</p></details>
+    </div>
+  </div>
+
+  <p class="footer">QRSetu • Built for Sujith — scan, verify the UPI ID and name on your payment app's confirmation screen before paying, always.<br>UPI is a trademark of NPCI. PhonePe is a trademark of PhonePe Pvt Ltd. This tool only re-encodes a standard UPI payload you provide.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="decodeCanvas" style="display:none"></canvas>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var rawInput=$('rawInput'), statusBox=$('statusBox'), decodedBox=$('decodedBox'), decodedText=$('decodedText'), typeBadge=$('typeBadge');
+  var fPa=$('fPa'), fPn=$('fPn'), fAm=$('fAm'), fTn=$('fTn'), errPa=$('errPa');
+  var qrCanvas=$('qrCanvas'), qrTitle=$('qrTitle'), qrSub=$('qrSub'), upiLinkBox=$('upiLinkBox');
+  var downloadBtn=$('downloadBtn'), copyBtn=$('copyBtn'), openUpiBtn=$('openUpiBtn');
+  var toastEl=$('toast'), toastTimer=null;
+
+  function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.classList.remove('show')},2600); }
+  function showStatus(type, html){ statusBox.className='status show '+type; statusBox.innerHTML=html; }
+  function hideStatus(){ statusBox.className='status'; statusBox.innerHTML=''; }
+
+  // Tabs
+  var tabs=document.querySelectorAll('.tab');
+  tabs.forEach(function(t){ t.addEventListener('click', function(){
+    tabs.forEach(function(x){x.classList.remove('active')}); t.classList.add('active');
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+    $('panel-'+t.getAttribute('data-tab')).classList.add('active');
+    if(t.getAttribute('data-tab')!=='camera') stopCamera();
+  });});
+
+  // ---------- Parsing ----------
+  function parsePayload(raw){
+    if(!raw) return null;
+    var text=raw.trim();
+    var result={ raw:text, type:'unknown', pa:'', pn:'', am:'', tn:'', cu:'INR' };
+
+    // Direct UPI link (also handles intent:// and upi://pay? variants)
+    var upiMatch = text.match(/upi:\/\/pay\?([^\s"'<>]+)/i) || text.match(/[?&](pa=[^\s"'<>]+)/i);
+    if(text.toLowerCase().indexOf('upi://')===0 || upiMatch){
+      var qs='';
+      if(text.toLowerCase().indexOf('upi://')===0){ var q=text.indexOf('?'); qs=q>=0?text.slice(q+1):''; }
+      else if(upiMatch){ qs=upiMatch[0].replace(/^[?&]/,''); if(qs.indexOf('pa=')!==0){ /* keep */ } }
+      // If text is a URL wrapping a upi link, prefer the upi part
+      if(upiMatch && text.toLowerCase().indexOf('upi://')!==0 && text.indexOf('?')>=0 && text.toLowerCase().indexOf('upi')<0){ qs=text.slice(text.indexOf('?')+1); }
+      try{
+        var params=new URLSearchParams(qs);
+        result.pa=(params.get('pa')||'').trim();
+        result.pn=(params.get('pn')||'').trim();
+        result.am=(params.get('am')||'').trim();
+        result.tn=(params.get('tn')||params.get('tr')||'').trim();
+        result.cu=(params.get('cu')||'INR').trim();
+      }catch(e){}
+      if(result.pa){ result.type='upi'; return result; }
+    }
+
+    // URL that itself contains pa= in query (e.g. payment page redirect with upi params)
+    if(/^https?:\/\//i.test(text)){
+      try{
+        var u=new URL(text);
+        var pa2=u.searchParams.get('pa')||u.searchParams.get('vpa')||u.searchParams.get('upi_id')||'';
+        if(pa2 && pa2.indexOf('@')>0){ result.pa=pa2; result.pn=u.searchParams.get('pn')||''; result.am=u.searchParams.get('am')||u.searchParams.get('amount')||''; result.type='upi'; return result; }
+      }catch(e){}
+      result.type='weblink'; return result;
+    }
+
+    // Plain VPA like name@okhdfc
+    if(/^[a-zA-Z0-9._\-]{2,}@[a-zA-Z]{2,}[a-zA-Z0-9]*/.test(text) && text.indexOf(' ') < 0 && text.length<80){
+      result.pa=text; result.type='upi'; return result;
+    }
+
+    // Bharat QR EMVCo payload: look for UPI tag — contains 'upi' and a VPA pattern
+    var vpaInText=text.match(/[a-zA-Z0-9._\-]{2,}@[a-zA-Z]{2,}[a-zA-Z0-9]*/);
+    if(text.toLowerCase().indexOf('upi')>=0 && vpaInText){ result.pa=vpaInText[0]; result.type='upi'; return result; }
+
+    if(/^https?:\/\//i.test(text)) result.type='weblink';
+    return result;
+  }
+
+  function applyParsed(p, sourceLabel){
+    decodedBox.style.display='block';
+    decodedText.textContent=p.raw.length>420 ? p.raw.slice(0,420)+'…' : p.raw;
+    if(p.type==='upi'){
+      typeBadge.textContent='✓ UPI PAYLOAD FOUND'; typeBadge.className='badge green';
+      fPa.value=p.pa||''; fPn.value=p.pn||''; fAm.value=p.am||''; fTn.value=p.tn||'';
+      showStatus('ok','<b>Converted.</b> Found UPI ID <b>'+escapeHtml(p.pa)+'</b>'+(p.pn?' for <b>'+escapeHtml(p.pn)+'</b>':'')+(p.am?' • ₹'+escapeHtml(p.am):'')+'. Your PhonePe QR is ready on the right — check the details, then download or share it.');
+      renderQR();
+      toast('UPI found — PhonePe QR ready');
+    } else if(p.type==='weblink'){
+      typeBadge.textContent='WEB LINK ONLY'; typeBadge.className='badge amber';
+      showStatus('warn','<b>This QR can\'t be converted directly.</b> It only contains a website link, no UPI ID inside:<br><span class="mono" style="font-size:12px;word-break:break-all">'+escapeHtml(p.raw.slice(0,220))+'</span><br><br>Open the link once — if that page shows a UPI ID or a UPI QR, run <i>that</i> through QRSetu. If it never shows one, this payment has no PhonePe form.');
+    } else {
+      typeBadge.textContent='UNKNOWN PAYLOAD'; typeBadge.className='badge red';
+      showStatus('err','<b>Couldn\'t find a UPI ID in this QR.</b> The decoded text is shown below. If you know the UPI ID (like <span class="mono">name@okaxis</span>), type it directly in the form on the right and QRSetu will build the QR from it.');
+    }
+    if(sourceLabel) { /* noop */ }
+  }
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+
+  function handleRaw(text, label){
+    rawInput.value=text;
+    var p=parsePayload(text);
+    if(!p){ showStatus('err','Nothing to decode — paste a UPI link or upload a QR image first.'); return; }
+    applyParsed(p, label);
+  }
+
+  $('parseBtn').addEventListener('click', function(){ handleRaw(rawInput.value,'paste'); });
+  rawInput.addEventListener('input', function(){ if(rawInput.value.trim().length>8){ var p=parsePayload(rawInput.value); if(p && p.type==='upi') applyParsed(p); } });
+
+  $('trySampleBtn').addEventListener('click', function(){
+    document.querySelector('[data-tab="paste"]').click();
+    handleRaw('upi://pay?pa=demo.store@okhdfcbank&pn=Demo%20Store&am=250&cu=INR&tn=Sample%20payment','sample');
+  });
+  $('tryLinkBtn').addEventListener('click', function(){
+    document.querySelector('[data-tab="paste"]').click();
+    handleRaw('https://rzp.io/l/example-payment-page','sample-link');
+  });
+
+  // ---------- File upload / decode ----------
+  var dropZone=$('dropZone'), fileInput=$('fileInput');
+  dropZone.addEventListener('click', function(){ fileInput.click(); });
+  dropZone.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); }});
+  ['dragenter','dragover'].forEach(function(ev){ dropZone.addEventListener(ev,function(e){e.preventDefault();dropZone.classList.add('drag')});});
+  ['dragleave','drop'].forEach(function(ev){ dropZone.addEventListener(ev,function(e){e.preventDefault();dropZone.classList.remove('drag')});});
+  dropZone.addEventListener('drop', function(e){ var f=e.dataTransfer.files && e.dataTransfer.files[0]; if(f) decodeFile(f); });
+  fileInput.addEventListener('change', function(){ if(fileInput.files[0]) decodeFile(fileInput.files[0]); });
+
+  function decodeFile(file){
+    var url=URL.createObjectURL(file);
+    $('thumbBox').style.display='flex'; $('thumbImg').src=url; $('thumbName').textContent=file.name; $('thumbMeta').textContent='Decoding…';
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var max=1400, scale=Math.min(1, max/Math.max(img.width,img.height));
+        var c=$('decodeCanvas'); c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+        var ctx=c.getContext('2d'); ctx.drawImage(img,0,0,c.width,c.height);
+        var imageData=ctx.getImageData(0,0,c.width,c.height);
+        if(typeof jsQR==='undefined'){ showStatus('err','QR decoder library didn\'t load (network). Paste the QR\'s text instead, or reload on a connection.'); $('thumbMeta').textContent='Decoder unavailable'; return; }
+        var code=jsQR(imageData.data, imageData.width, imageData.height, {inversionAttempts:'attemptBoth'});
+        if(code && code.data){ $('thumbMeta').textContent='QR decoded ✓'; handleRaw(code.data,'image'); }
+        else { $('thumbMeta').textContent='No QR found in image'; showStatus('err','<b>No QR code found in that image.</b> Try a sharper, straight-on screenshot — crop tightly around the QR with a small white border. Or paste the link underneath the QR in the Paste tab.'); decodedBox.style.display='none'; }
+      }catch(err){ showStatus('err','Couldn\'t read that image. Try a PNG/JPG screenshot.'); }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror=function(){ showStatus('err','That file isn\'t a readable image.'); };
+    img.src=url;
+  }
+
+  // ---------- Camera ----------
+  var stream=null, rafId=null, video=$('video');
+  function stopCamera(){ if(rafId) cancelAnimationFrame(rafId); rafId=null; if(stream){ stream.getTracks().forEach(function(t){t.stop()}); stream=null; } $('videoWrap').classList.remove('open'); $('startCamBtn').disabled=false; $('stopCamBtn').disabled=true; }
+  $('stopCamBtn').addEventListener('click', stopCamera);
+  $('startCamBtn').addEventListener('click', function(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ showStatus('err','Camera isn\'t available in this browser/context. Use Upload image instead.'); return; }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){
+      stream=s; video.srcObject=s; $('videoWrap').classList.add('open'); $('startCamBtn').disabled=true; $('stopCamBtn').disabled=false;
+      video.play();
+      var c=$('decodeCanvas'), ctx=c.getContext('2d');
+      function tick(){
+        if(!stream) return;
+        if(video.readyState===video.HAVE_ENOUGH_DATA && typeof jsQR!=='undefined'){
+          c.width=video.videoWidth; c.height=video.videoHeight; ctx.drawImage(video,0,0,c.width,c.height);
+          try{ var d=ctx.getImageData(0,0,c.width,c.height); var code=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'}); if(code && code.data){ stopCamera(); handleRaw(code.data,'camera'); document.getElementById('converter').scrollIntoView({behavior:'smooth',block:'start'}); return; } }catch(e){}
+        }
+        rafId=requestAnimationFrame(tick);
+      }
+      rafId=requestAnimationFrame(tick);
+    }).catch(function(){ showStatus('err','Camera permission was blocked. Allow camera access, or use Upload image instead.'); });
+  });
+
+  // ---------- Build UPI link + QR ----------
+  function buildLink(){
+    var pa=fPa.value.trim(), pn=fPn.value.trim(), am=fAm.value.trim(), tn=fTn.value.trim();
+    if(!pa) return '';
+    var parts=['pa='+encodeURIComponent(pa)];
+    if(pn) parts.push('pn='+encodeURIComponent(pn));
+    if(am && !isNaN(parseFloat(am))) parts.push('am='+encodeURIComponent(parseFloat(am).toFixed(2)));
+    parts.push('cu=INR');
+    if(tn) parts.push('tn='+encodeURIComponent(tn));
+    return 'upi://pay?'+parts.join('&');
+  }
+  function isValidPa(v){ return /^[a-zA-Z0-9._\-]{2,}@[a-zA-Z]{2,}/.test(v.trim()); }
+
+  function renderQR(){
+    var pa=fPa.value.trim();
+    var link=buildLink();
+    if(!pa){ 
+      var ctx=qrCanvas.getContext('2d'); ctx.clearRect(0,0,232,232); ctx.fillStyle='#F5EFE3'; ctx.fillRect(0,0,232,232); ctx.fillStyle='#8A8175'; ctx.font='600 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('Your QR will appear here',116,118);
+      qrTitle.textContent='Enter a UPI ID to generate your QR'; qrSub.textContent='Upload a QR above, or type a UPI ID like name@okhdfcbank'; upiLinkBox.textContent='upi://pay?pa=…'; downloadBtn.disabled=true; copyBtn.disabled=true; openUpiBtn.style.display='none'; return;
+    }
+    if(!isValidPa(pa)){ errPa.style.display='block'; } else { errPa.style.display='none'; }
+    upiLinkBox.textContent=link;
+    qrTitle.textContent=(fPn.value.trim()||pa) + (fAm.value.trim() ? ' • ₹'+fAm.value.trim() : '');
+    qrSub.textContent=pa+' • Scan with PhonePe, GPay, Paytm or BHIM';
+    if(typeof QRCode!=='undefined'){
+      QRCode.toCanvas(qrCanvas, link, {width:232, margin:1, errorCorrectionLevel:'M', color:{dark:'#171512', light:'#FFFFFF'}}, function(err){ if(err){ qrSub.textContent='QR generation failed — shorten the note and try again.'; } });
+    } else {
+      qrSub.textContent='QR library didn\'t load — check connection and reload. Your UPI link below still works.';
+    }
+    var ok=isValidPa(pa);
+    downloadBtn.disabled=!ok; copyBtn.disabled=!ok;
+    if(ok){ openUpiBtn.href=link; openUpiBtn.style.display='inline-flex'; } else openUpiBtn.style.display='none';
+  }
+  [fPa,fPn,fAm,fTn].forEach(function(el){ el.addEventListener('input', renderQR); });
+
+  copyBtn.addEventListener('click', function(){
+    var link=buildLink(); if(!link) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){toast('UPI link copied')},function(){fallbackCopy(link)}); } else fallbackCopy(link);
+  });
+  function fallbackCopy(text){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast('UPI link copied');}catch(e){toast('Copy failed — long-press the link box');} document.body.removeChild(ta); }
+
+  downloadBtn.addEventListener('click', function(){
+    var link=buildLink(); if(!link) return;
+    // Build share card 900x1120
+    var card=document.createElement('canvas'); card.width=900; card.height=1120; var x=card.getContext('2d');
+    x.fillStyle='#FFFFFF'; x.fillRect(0,0,900,1120);
+    x.fillStyle='#5F259F'; x.fillRect(0,0,900,120);
+    x.fillStyle='#FFFFFF'; x.font='800 44px sans-serif'; x.textAlign='center'; x.fillText('Scan to Pay',450,62);
+    x.font='500 26px sans-serif'; x.globalAlpha=.9; x.fillText('PhonePe  •  GPay  •  Paytm  •  BHIM',450,98); x.globalAlpha=1;
+    x.fillStyle='#171512'; x.font='800 40px sans-serif'; var name=(fPn.value.trim()||fPa.value.trim()); x.fillText(name.length>28?name.slice(0,28)+'…':name,450,200);
+    x.fillStyle='#6B645A'; x.font='500 28px sans-serif'; x.fillText(fPa.value.trim(),450,240);
+    if(fAm.value.trim()){ x.fillStyle='#0F766E'; x.font='800 52px sans-serif'; x.fillText('₹ '+fAm.value.trim(),450,308); }
+    // QR
+    var tmp=document.createElement('canvas');
+    QRCode.toCanvas(tmp, link, {width:560, margin:2, errorCorrectionLevel:'M', color:{dark:'#171512',light:'#FFFFFF'}}, function(){
+      x.drawImage(tmp,170, fAm.value.trim()?330:300);
+      var y=(fAm.value.trim()?330:300)+580;
+      x.fillStyle='#171512'; x.font='600 24px sans-serif'; x.fillText('Pay with any UPI app',450,y+36);
+      x.fillStyle='#9A9186'; x.font='500 20px sans-serif'; x.fillText('Made with QRSetu • Verify name & UPI ID in your app before paying',450,1070);
+      var a=document.createElement('a'); a.download='QRSetu-'+(fPa.value.trim().replace(/[^a-z0-9]/gi,'-'))+'.png'; a.href=card.toDataURL('image/png'); a.click(); toast('QR card downloaded');
+    });
+  });
+
+  // Initial placeholder
+  renderQR();
+})();
+</script>
+</body>
+</html>
