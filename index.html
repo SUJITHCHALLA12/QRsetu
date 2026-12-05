@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
-<title>QRSetu — iPhone Pay QR to PhonePe QR Converter</title>
+<title>QRsetu — iPhone Pay QR to PhonePe QR Converter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -198,8 +198,8 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
     <div class="brand">
       <div class="bridge-mark">से</div>
       <div>
-        <h1>QR<span>Setu</span></h1>
-        <p>Setu = bridge • Any payment QR → PhonePe QR</p>
+        <h1>QR<span>setu</span></h1>
+        <p>setu = bridge • Any payment QR → PhonePe QR</p>
       </div>
     </div>
     <div class="live-pill"><span class="dot"></span> Converter live — runs 100% in your browser</div>
@@ -207,9 +207,9 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
 
   <div class="hero">
     <div>
-      <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)">For Sujith • Project QRSetu • 4 Dec 2026</div>
+      <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)">For Sujith • Project QRsetu • 4 Dec 2026</div>
       <h2>Got an iPhone Pay QR?<br>Make it a <em>PhonePe QR</em> in seconds.</h2>
-      <p class="lead">Drop in any payment QR — from iPhone, a screenshot, or a shop board. QRSetu reads what's inside it, pulls out the UPI ID, and rebuilds a clean, standard UPI QR that PhonePe, GPay, Paytm and BHIM all scan the same way.</p>
+      <p class="lead">Drop in any payment QR — from iPhone, a screenshot, or a shop board. QRsetu reads what's inside it, pulls out the UPI ID, and rebuilds a clean, standard UPI QR that PhonePe, GPay, Paytm and BHIM all scan the same way.</p>
       <div class="hero-tags">
         <span class="tag purple">✓ Works in PhonePe</span>
         <span class="tag">✓ Also GPay • Paytm • BHIM</span>
@@ -220,14 +220,14 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
     <div class="explainer">
       <h3>Is this actually possible? Yes — with one condition.</h3>
       <p>A QR is just text. Most Indian payment QRs hide a UPI link inside: <span class="mono" style="font-size:12px">upi://pay?pa=name@bank&amp;pn=Name</span>. If that's inside your QR, conversion is <strong>100% doable</strong> — decode, extract, re-encode.</p>
-      <p>If the QR only holds a <strong>website link</strong> (Razorpay / payment page) or a <strong>closed wallet code</strong> with no UPI ID inside, there's nothing to convert — and QRSetu will tell you that honestly instead of faking a QR.</p>
+      <p>If the QR only holds a <strong>website link</strong> (Razorpay / payment page) or a <strong>closed wallet code</strong> with no UPI ID inside, there's nothing to convert — and QRsetu will tell you that honestly instead of faking a QR.</p>
     </div>
   </div>
 
   <div class="bridge" aria-hidden="true">
     <div class="bridge-node"><b>📱 iPhone / Any QR</b><span>Screenshot, photo, or file</span></div>
     <div class="bridge-line"></div>
-    <div class="bridge-node"><b>🌉 QRSetu decodes it</b><span>Finds pa= • pn= • am= inside</span></div>
+    <div class="bridge-node"><b>🌉 QRsetu decodes it</b><span>Finds pa= • pn= • am= inside</span></div>
     <div class="bridge-line"></div>
     <div class="bridge-node"><b>🟣 PhonePe QR</b><span>Standard UPI / Bharat QR</span></div>
   </div>
@@ -352,7 +352,7 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
     <p class="sub">No magic, no trick — just reading the standard that's already inside the QR.</p>
     <div class="cols3">
       <div class="mini"><div class="num">1</div><h4>Decode</h4><p>The image is read pixel-by-pixel in your browser with jsQR. Out comes plain text — usually a <span class="mono" style="font-size:12px">upi://pay?…</span> link. Your image never leaves the device.</p></div>
-      <div class="mini"><div class="num">2</div><h4>Parse</h4><p>QRSetu extracts <b>pa</b> (UPI ID), <b>pn</b> (name), <b>am</b> (amount), <b>tn</b> (note). If the QR is a Bharat QR, the same UPI fields are pulled from its EMV payload.</p></div>
+      <div class="mini"><div class="num">2</div><h4>Parse</h4><p>QRsetu extracts <b>pa</b> (UPI ID), <b>pn</b> (name), <b>am</b> (amount), <b>tn</b> (note). If the QR is a Bharat QR, the same UPI fields are pulled from its EMV payload.</p></div>
       <div class="mini"><div class="num">3</div><h4>Re-encode</h4><p>A fresh, clean UPI link is built and drawn as a new QR at high error-correction. Because PhonePe scans standard UPI, this new QR <b>is</b> a PhonePe QR.</p></div>
     </div>
   </div>
@@ -370,7 +370,7 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
         </ul>
       </div>
       <div class="compat-card no">
-        <h4>⚠ Can't be converted — QRSetu will say so</h4>
+        <h4>⚠ Can't be converted — QRsetu will say so</h4>
         <ul>
           <li><b>Payment-page links only</b> — Razorpay/Stripe URL with no UPI ID inside</li>
           <li><b>Closed wallet QRs</b> — wallet-balance-only codes</li>
@@ -383,7 +383,7 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
 
   <!-- PLAN -->
   <div class="plan">
-    <h3>📋 Marked in your plan — QRSetu roadmap</h3>
+    <h3>📋 Marked in your plan — QRsetu roadmap</h3>
     <p>Added 4 Dec 2026 at your word. This web version is v1 and is live right here. The rest is parked in order — say the word when you want the next step.</p>
     <ul class="plan-list">
       <li><span class="check">✓</span><div><b>v1 — Web converter (this page)</b><span>Upload / camera / paste → parse UPI → regenerate PhonePe QR + download card. Done.</span></div></li>
@@ -397,13 +397,13 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
     <h3 class="title">Quick questions</h3>
     <div class="faq">
       <details><summary>Is a “PhonePe QR” different from a normal UPI QR?</summary><p>No. PhonePe, GPay, Paytm and BHIM all scan the same NPCI UPI / Bharat QR standard. PhonePe shows its purple branding around it, but the QR in the middle is standard. That's why converting = re-encoding as standard UPI.</p></details>
-      <details><summary>What if the amount is locked in the original QR?</summary><p>If the source QR has <span class="mono">am=</span>, QRSetu carries it over — but you can change or clear it above before sharing. Clear it if you want the payer to type their own amount.</p></details>
+      <details><summary>What if the amount is locked in the original QR?</summary><p>If the source QR has <span class="mono">am=</span>, QRsetu carries it over — but you can change or clear it above before sharing. Clear it if you want the payer to type their own amount.</p></details>
       <details><summary>Is my QR / UPI ID sent to a server?</summary><p>No. Decoding and generation happen entirely in this page on your device. You can even load the page and go offline — the converter still works (after the QR libraries have loaded once).</p></details>
-      <details><summary>It said “web link only” — what now?</summary><p>Open that link once — the payment page sometimes shows a UPI ID or its own UPI QR. Grab that QR / ID and run it through QRSetu again. If the page never exposes a UPI ID, that payment genuinely can't become a PhonePe QR.</p></details>
+      <details><summary>It said “web link only” — what now?</summary><p>Open that link once — the payment page sometimes shows a UPI ID or its own UPI QR. Grab that QR / ID and run it through QRsetu again. If the page never exposes a UPI ID, that payment genuinely can't become a PhonePe QR.</p></details>
     </div>
   </div>
 
-  <p class="footer">QRSetu • Built for Sujith — scan, verify the UPI ID and name on your payment app's confirmation screen before paying, always.<br>UPI is a trademark of NPCI. PhonePe is a trademark of PhonePe Pvt Ltd. This tool only re-encodes a standard UPI payload you provide.</p>
+  <p class="footer">QRsetu • Built for Sujith — scan, verify the UPI ID and name on your payment app's confirmation screen before paying, always.<br>UPI is a trademark of NPCI. PhonePe is a trademark of PhonePe Pvt Ltd. This tool only re-encodes a standard UPI payload you provide.</p>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -490,10 +490,10 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
       toast('UPI found — PhonePe QR ready');
     } else if(p.type==='weblink'){
       typeBadge.textContent='WEB LINK ONLY'; typeBadge.className='badge amber';
-      showStatus('warn','<b>This QR can\'t be converted directly.</b> It only contains a website link, no UPI ID inside:<br><span class="mono" style="font-size:12px;word-break:break-all">'+escapeHtml(p.raw.slice(0,220))+'</span><br><br>Open the link once — if that page shows a UPI ID or a UPI QR, run <i>that</i> through QRSetu. If it never shows one, this payment has no PhonePe form.');
+      showStatus('warn','<b>This QR can\'t be converted directly.</b> It only contains a website link, no UPI ID inside:<br><span class="mono" style="font-size:12px;word-break:break-all">'+escapeHtml(p.raw.slice(0,220))+'</span><br><br>Open the link once — if that page shows a UPI ID or a UPI QR, run <i>that</i> through QRsetu. If it never shows one, this payment has no PhonePe form.');
     } else {
       typeBadge.textContent='UNKNOWN PAYLOAD'; typeBadge.className='badge red';
-      showStatus('err','<b>Couldn\'t find a UPI ID in this QR.</b> The decoded text is shown below. If you know the UPI ID (like <span class="mono">name@okaxis</span>), type it directly in the form on the right and QRSetu will build the QR from it.');
+      showStatus('err','<b>Couldn\'t find a UPI ID in this QR.</b> The decoded text is shown below. If you know the UPI ID (like <span class="mono">name@okaxis</span>), type it directly in the form on the right and QRsetu will build the QR from it.');
     }
     if(sourceLabel) { /* noop */ }
   }
@@ -628,8 +628,8 @@ details p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
       x.drawImage(tmp,170, fAm.value.trim()?330:300);
       var y=(fAm.value.trim()?330:300)+580;
       x.fillStyle='#171512'; x.font='600 24px sans-serif'; x.fillText('Pay with any UPI app',450,y+36);
-      x.fillStyle='#9A9186'; x.font='500 20px sans-serif'; x.fillText('Made with QRSetu • Verify name & UPI ID in your app before paying',450,1070);
-      var a=document.createElement('a'); a.download='QRSetu-'+(fPa.value.trim().replace(/[^a-z0-9]/gi,'-'))+'.png'; a.href=card.toDataURL('image/png'); a.click(); toast('QR card downloaded');
+      x.fillStyle='#9A9186'; x.font='500 20px sans-serif'; x.fillText('Made with QRsetu • Verify name & UPI ID in your app before paying',450,1070);
+      var a=document.createElement('a'); a.download='QRsetu-'+(fPa.value.trim().replace(/[^a-z0-9]/gi,'-'))+'.png'; a.href=card.toDataURL('image/png'); a.click(); toast('QR card downloaded');
     });
   });
 
