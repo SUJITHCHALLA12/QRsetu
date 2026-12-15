@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -61,6 +62,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +72,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -81,6 +88,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 private val Bg = Color(0xFF0F172A)
 private val Panel = Color(0xFF1E293B)
@@ -102,6 +110,8 @@ class MainActivity : ComponentActivity() {
                     surface = Panel,
                     onBackground = Ink,
                     onSurface = Ink,
+                    error = Red,
+                    onError = Bg,
                 ),
             ) {
                 Surface(modifier = Modifier.fillMaxSize(), color = Bg) {
@@ -189,8 +199,14 @@ private fun QRsetuApp() {
     }
 
     val link = buildUpiLink(pa, pn, am, tn)
-    val valid = isValidPa(pa)
-    val qr = remember(link) { if (valid) qrBitmap(link) else null }
+    val paValid = isValidPa(pa)
+    val amountErr = amountError(am)
+    val amountDisplay = formatAmountDisplay(am)
+    // No QR from bad input (#9): an invalid amount blocks generation and
+    // the inline error under the field explains why.
+    val qr = remember(link, paValid, amountErr) {
+        if (paValid && amountErr == null) qrBitmap(link) else null
+    }
 
     Column(
         modifier = Modifier
@@ -200,12 +216,17 @@ private fun QRsetuApp() {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(8.dp))
-        Text("QRsetu", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(
+            "QRsetu", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Ink,
+            modifier = Modifier.semantics { heading() },
+        )
         Text(
             "Convert a payment QR into a standard UPI QR that PhonePe, GPay and Paytm can scan. Everything happens on your phone.",
             color = Muted, fontSize = 15.sp,
         )
 
+        // Icons inside text-labelled buttons are decorative (contentDescription
+        // = null) so TalkBack reads the button label once (#11).
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
                 onClick = {
@@ -216,7 +237,7 @@ private fun QRsetuApp() {
                     else cameraPermission.launch(Manifest.permission.CAMERA)
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Bg),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Filled.QrCodeScanner, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
@@ -224,7 +245,7 @@ private fun QRsetuApp() {
             }
             OutlinedButton(
                 onClick = { galleryPicker.launch("image/*") },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Filled.Image, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
@@ -242,14 +263,16 @@ private fun QRsetuApp() {
         OutlinedButton(
             onClick = { applyPayload(paste) },
             enabled = paste.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) { Text("Convert pasted text") }
 
         status?.let { s ->
             Card(
                 colors = CardDefaults.cardColors(containerColor = Panel),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             ) {
                 Text(
                     s.text,
@@ -260,13 +283,16 @@ private fun QRsetuApp() {
             }
         }
 
-        Text("Payment details", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+        Text(
+            "Payment details", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+            color = Ink, modifier = Modifier.semantics { heading() },
+        )
         OutlinedTextField(
             value = pa, onValueChange = { pa = it },
             label = { Text("UPI ID (pa)") },
-            isError = pa.isNotBlank() && !valid,
+            isError = pa.isNotBlank() && !paValid,
             supportingText = {
-                if (pa.isNotBlank() && !valid) Text("Doesn't look like name@bank")
+                if (pa.isNotBlank() && !paValid) Text("Doesn't look like name@bank")
             },
             modifier = Modifier.fillMaxWidth(), colors = fieldColors(), singleLine = true,
         )
@@ -279,13 +305,19 @@ private fun QRsetuApp() {
             OutlinedTextField(
                 value = am, onValueChange = { am = it },
                 label = { Text("Amount ₹ (optional)") },
+                isError = amountErr != null,
+                supportingText = {
+                    amountErr?.let { Text(it) }
+                        ?: amountDisplay?.let { Text("₹$it") }
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.weight(1f), colors = fieldColors(), singleLine = true,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                colors = fieldColors(), singleLine = true,
             )
             OutlinedTextField(
                 value = tn, onValueChange = { tn = it },
                 label = { Text("Note (optional)") },
-                modifier = Modifier.weight(1f), colors = fieldColors(), singleLine = true,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp), colors = fieldColors(), singleLine = true,
             )
         }
 
@@ -302,15 +334,23 @@ private fun QRsetuApp() {
                 ) {
                     Image(
                         bitmap = qr.asImageBitmap(),
-                        contentDescription = "Generated UPI QR code",
+                        contentDescription = buildString {
+                            append("Generated UPI QR code")
+                            if (pn.isNotBlank()) append(" for ${pn.trim()}")
+                            append(", UPI ID ${pa.trim()}")
+                            if (amountDisplay != null) append(", amount ₹$amountDisplay")
+                        },
                         modifier = Modifier.size(260.dp),
                     )
                     if (pn.isNotBlank()) {
                         Text(pn, color = Bg, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     }
                     Text(pa, color = Bg, fontSize = 15.sp)
-                    if (am.isNotBlank()) {
-                        Text("₹$am", color = Bg, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    if (amountDisplay != null) {
+                        Text(
+                            "₹$amountDisplay", color = Bg,
+                            fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                        )
                     }
                 }
             }
@@ -323,7 +363,7 @@ private fun QRsetuApp() {
                         cm.setPrimaryClip(ClipData.newPlainText("UPI link", link))
                         Toast.makeText(context, "UPI link copied", Toast.LENGTH_SHORT).show()
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = null)
                     Spacer(Modifier.size(6.dp)); Text("Copy")
@@ -337,7 +377,7 @@ private fun QRsetuApp() {
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Bg),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Filled.OpenInNew, contentDescription = null)
                     Spacer(Modifier.size(6.dp)); Text("Open in UPI app")
@@ -346,7 +386,7 @@ private fun QRsetuApp() {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
                     onClick = { shareQrImage(context, shareCardBitmap(qr, pn, pa, am)) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(Modifier.size(6.dp)); Text("Share QR")
@@ -360,7 +400,7 @@ private fun QRsetuApp() {
                             Toast.LENGTH_SHORT,
                         ).show()
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Filled.SaveAlt, contentDescription = null)
                     Spacer(Modifier.size(6.dp)); Text("Save image")
@@ -374,12 +414,16 @@ private fun QRsetuApp() {
                 Spacer(Modifier.size(8.dp))
                 Text(
                     "History", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                    color = Ink, modifier = Modifier.weight(1f),
+                    color = Ink,
+                    modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                IconButton(onClick = {
-                    historyStore.clear()
-                    history = emptyList()
-                }) {
+                IconButton(
+                    onClick = {
+                        historyStore.clear()
+                        history = emptyList()
+                    },
+                    modifier = Modifier.size(48.dp),
+                ) {
                     Icon(Icons.Filled.Delete, contentDescription = "Clear history", tint = Muted)
                 }
             }
@@ -389,23 +433,41 @@ private fun QRsetuApp() {
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
+                        .heightIn(min = 48.dp)
+                        .clickable(onClickLabel = "Load this conversion") {
                             pa = entry.pa; pn = entry.pn; am = entry.am; tn = entry.tn
                             status = Status("Loaded from history.", true)
                         },
                 ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text(
-                            entry.pn.ifBlank { entry.pa },
-                            color = Ink, fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            buildString {
-                                append(entry.pa)
-                                if (entry.am.isNotBlank()) append("  ·  ₹${entry.am}")
-                            },
-                            color = Muted, fontSize = 13.sp,
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = 6.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                entry.pn.ifBlank { entry.pa },
+                                color = Ink, fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                buildString {
+                                    append(entry.pa)
+                                    val shown = formatAmountDisplay(entry.am)
+                                    if (shown != null) append("  ·  ₹$shown")
+                                },
+                                color = Muted, fontSize = 13.sp,
+                            )
+                        }
+                        IconButton(
+                            onClick = { history = historyStore.remove(entry) },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                Icons.Filled.Delete,
+                                contentDescription =
+                                    "Delete history entry for ${entry.pn.ifBlank { entry.pa }}",
+                                tint = Muted,
+                            )
+                        }
                     }
                 }
             }
@@ -442,26 +504,46 @@ private fun decodeGalleryImage(context: Context, uri: Uri, onResult: (String?) -
 @OptIn(ExperimentalGetImage::class)
 @Composable
 private fun ScannerScreen(onResult: (String) -> Unit, onClose: () -> Unit) {
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var delivered by remember { mutableStateOf(false) }
+    val executor = remember { Executors.newSingleThreadExecutor() }
+    val scanner = remember { BarcodeScanning.getClient() }
+    val delivered = remember { AtomicBoolean(false) }
+    val disposed = remember { AtomicBoolean(false) }
+    var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    DisposableEffect(Unit) {
+        onDispose {
+            disposed.set(true)
+            cameraProvider?.unbindAll()
+            executor.shutdown()
+            scanner.close()
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .semantics {
+                contentDescription = "Camera preview. Point the camera at a payment QR code."
+            },
+    ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 val previewView = PreviewView(ctx)
                 val providerFuture = ProcessCameraProvider.getInstance(ctx)
                 providerFuture.addListener({
+                    if (disposed.get()) return@addListener
                     val provider = providerFuture.get()
+                    cameraProvider = provider
                     val preview = Preview.Builder().build().also {
                         it.surfaceProvider = previewView.surfaceProvider
                     }
-                    val scanner = BarcodeScanning.getClient()
                     val analysis = ImageAnalysis.Builder()
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
-                    analysis.setAnalyzer(Executors.newSingleThreadExecutor()) { proxy: ImageProxy ->
+                    analysis.setAnalyzer(executor) { proxy: ImageProxy ->
                         val media = proxy.image
                         if (media == null) {
                             proxy.close()
@@ -472,8 +554,7 @@ private fun ScannerScreen(onResult: (String) -> Unit, onClose: () -> Unit) {
                                     val raw = barcodes.firstOrNull {
                                         it.format == Barcode.FORMAT_QR_CODE
                                     }?.rawValue
-                                    if (raw != null && !delivered) {
-                                        delivered = true
+                                    if (raw != null && delivered.compareAndSet(false, true)) {
                                         onResult(raw)
                                     }
                                 }
@@ -499,6 +580,7 @@ private fun ScannerScreen(onResult: (String) -> Unit, onClose: () -> Unit) {
             Button(
                 onClick = onClose,
                 colors = ButtonDefaults.buttonColors(containerColor = Panel, contentColor = Ink),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Filled.Close, contentDescription = null)
                 Spacer(Modifier.size(6.dp)); Text("Cancel")

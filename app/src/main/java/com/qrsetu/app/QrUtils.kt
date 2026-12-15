@@ -69,10 +69,11 @@ fun shareCardBitmap(qr: Bitmap, pn: String, pa: String, am: String): Bitmap {
     paint.textSize = 44f
     canvas.drawText(pa, w / 2f, y, paint)
     y += 66f
-    if (am.isNotBlank()) {
+    val displayAmount = formatAmountDisplay(am)
+    if (displayAmount != null) {
         paint.typeface = Typeface.DEFAULT_BOLD
         paint.textSize = 50f
-        canvas.drawText("₹$am", w / 2f, y, paint)
+        canvas.drawText("₹$displayAmount", w / 2f, y, paint)
     }
     return bmp
 }

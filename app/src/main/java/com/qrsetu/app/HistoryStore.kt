@@ -42,6 +42,13 @@ class HistoryStore(context: Context) {
         return updated
     }
 
+    /** Removes one entry (re-open and delete, #3); returns the new list. */
+    fun remove(entry: HistoryEntry): List<HistoryEntry> {
+        val updated = load().filterNot { it == entry }
+        save(updated)
+        return updated
+    }
+
     fun clear() {
         prefs.edit().remove(KEY).apply()
     }

@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Ported from the Flutter app's upi_parser_test.dart (21 tests). */
+/** Ported from the Flutter app's upi_parser_test.dart (21 tests), extended for #8/#9. */
 class UpiParserTest {
 
     @Test fun fullUpiLinkExtractsAllFields() {
@@ -142,11 +142,74 @@ class UpiParserTest {
         )
     }
 
-    @Test fun buildUpiLinkDropsNonNumericAmount() {
+    // #9: a bad amount must not silently become an open-amount QR (the old
+    // behaviour this test used to lock in) — it builds nothing, and the UI
+    // shows the inline error instead.
+    @Test fun buildUpiLinkInvalidAmountBuildsNothing() {
+        for (bad in listOf("abc", "-5", "0", "10.999", "1,000", "1e3", "NaN")) {
+            assertEquals("amount: $bad", "", buildUpiLink("shop@okaxis", am = bad))
+        }
+    }
+
+    @Test fun buildUpiLinkFormatsAmountToTwoDecimals() {
         assertEquals(
-            "upi://pay?pa=shop%40okaxis&cu=INR",
-            buildUpiLink("shop@okaxis", am = "abc"),
+            "upi://pay?pa=shop%40okaxis&am=99.50&cu=INR",
+            buildUpiLink("shop@okaxis", am = "99.5"),
         )
+        assertEquals(
+            "upi://pay?pa=shop%40okaxis&am=100.00&cu=INR",
+            buildUpiLink("shop@okaxis", am = "100"),
+        )
+    }
+
+    @Test fun buildUpiLinkEncodesSpecialCharacters() {
+        assertEquals(
+            "upi://pay?pa=shop%40okaxis&pn=A%20%26%20B&cu=INR&tn=fee%3D50%25%20%2B%20tax",
+            buildUpiLink("shop@okaxis", pn = "A & B", tn = "fee=50% + tax"),
+        )
+    }
+
+    @Test fun buildUpiLinkTrimsFields() {
+        assertEquals(
+            "upi://pay?pa=shop%40okaxis&pn=Shop&am=10.00&cu=INR",
+            buildUpiLink("  shop@okaxis ", pn = " Shop ", am = " 10 "),
+        )
+    }
+
+    @Test fun parseIgnoresExtraParameters() {
+        val p = parsePayload(
+            "upi://pay?pa=shop@okaxis&pn=Shop&am=10&cu=INR&mc=5411&mode=02&purpose=00&orgid=123456"
+        )!!
+        assertEquals(PayloadKind.UPI, p.kind)
+        assertEquals("shop@okaxis", p.pa)
+        assertEquals("Shop", p.pn)
+        assertEquals("10", p.am)
+    }
+
+    @Test fun parseDecodesEncodedCharacters() {
+        val p = parsePayload(
+            "upi://pay?pa=demo%40okaxis&pn=A%20%26%20B&tn=fee%3D50"
+        )!!
+        assertEquals("demo@okaxis", p.pa)
+        assertEquals("A & B", p.pn)
+        assertEquals("fee=50", p.tn)
+    }
+
+    @Test fun parseTrimsSurroundingWhitespace() {
+        val p = parsePayload("  upi://pay?pa=shop@okaxis&am=10  ")!!
+        assertEquals(PayloadKind.UPI, p.kind)
+        assertEquals("shop@okaxis", p.pa)
+    }
+
+    @Test fun buildThenParseRoundTrips() {
+        val link = buildUpiLink("demo.store@okhdfcbank", "Demo Store", "250", "Sample payment")
+        val p = parsePayload(link)!!
+        assertEquals(PayloadKind.UPI, p.kind)
+        assertEquals("demo.store@okhdfcbank", p.pa)
+        assertEquals("Demo Store", p.pn)
+        assertEquals("250.00", p.am)
+        assertEquals("Sample payment", p.tn)
+        assertEquals("INR", p.cu)
     }
 
     @Test fun buildUpiLinkEmptyPaBuildsNothing() {

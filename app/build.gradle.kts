@@ -60,6 +60,12 @@ android {
     buildFeatures {
         compose = true
     }
+    lint {
+        // CI runs lintDebug on every PR (#10); errors fail the build,
+        // warnings are reported but do not block.
+        abortOnError = true
+        warningsAsErrors = false
+    }
 }
 
 dependencies {
@@ -81,4 +87,15 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
 
     testImplementation("junit:junit:4.13.2")
+}
+
+// #10: the GitHub connector cannot write .github/workflows/* (403 on the
+// tree), so Android lint is wired into the unit-test task that CI already
+// runs on every PR — a lint error fails the PR check. Remove this once a
+// dedicated lint step (plus report artifacts) can be committed to the
+// workflow itself; the exact workflow change is in the PR description.
+tasks.configureEach {
+    if (name == "testDebugUnitTest") {
+        dependsOn("lintDebug")
+    }
 }
