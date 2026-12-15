@@ -3,9 +3,7 @@ name: Build Android app
 on:
   push:
     branches: [main]
-    paths:
-      - 'app/**'
-      - '.github/workflows/build-app.yml'
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -14,9 +12,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
@@ -27,24 +22,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Flutter is pinned to 3.35.7 for reproducible builds.
-      - name: Set up Flutter 3.35.7
-        uses: subosito/flutter-action@v2
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
         with:
-          flutter-version: '3.35.7'
-          channel: stable
-          cache: true
+          gradle-version: '8.9'
 
-      - name: Install dependencies
-        run: flutter pub get
+      # The wrapper jar is a binary and is generated here; the committed
+      # gradlew scripts + gradle-wrapper.properties pin the same version.
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9
 
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest
 
-      - name: Test
-        run: flutter test
-
-      # Restore the release keystore from secrets when they are set; otherwise fall back to a debug-signed build.
+      # Restore the release keystore from secrets when they are set;
+      # otherwise the release build falls back to debug signing.
       - name: Restore signing keystore (only when secrets are set)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -53,29 +45,39 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
+            echo "$KEYSTORE_BASE64" | base64 -d > upload-keystore.jks
             {
               echo "storePassword=$STORE_PASSWORD"
               echo "keyPassword=$KEY_PASSWORD"
               echo "keyAlias=$KEY_ALIAS"
               echo "storeFile=upload-keystore.jks"
-            } > android/key.properties
+            } > key.properties
             echo "Release signing: key.properties restored from secrets."
           else
-            echo "No signing secrets set — this build will be debug-signed."
+            echo "No signing secrets set — release build will be debug-signed."
           fi
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build debug and release APKs
+        run: ./gradlew assembleDebug assembleRelease
 
-      - name: Stage the APK as qrsetu.apk
-        working-directory: ${{ github.workspace }}
-        run: cp app/build/app/outputs/flutter-apk/app-release.apk qrsetu.apk
+      - name: Stage APKs
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk qrsetu-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk qrsetu.apk
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrsetu-apks
+          path: |
+            qrsetu.apk
+            qrsetu-debug.apk
 
       - name: Publish the APK to the latest release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Latest builds
-          body: Rolling release — the newest QRsetu web and Android builds live here.
+          body: Rolling release — the newest QRsetu Android build lives here.
           files: qrsetu.apk
