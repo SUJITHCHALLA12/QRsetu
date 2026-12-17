@@ -65,43 +65,6 @@ android {
         // warnings are reported but do not block.
         abortOnError = true
         warningsAsErrors = false
-        // DIAGNOSTIC ONLY (bisecting the first lint run, logs unreachable):
-        // downgrade the manifest/security/compose half of checks to warning
-        // (the API/permission/format half was already ruled out).
-        // Removed once the failing check is identified and fixed.
-        warning += listOf(
-            "MissingRegistered", "Registered", "MissingClass", "Instantiatable",
-            "ExportedContentProvider", "IntentFilterExportedReceiver", "ExportedReceiver", "ExportedService",
-            "UnsafeProtectedBroadcastReceiver", "TrustAllX509TrustManager", "CustomX509TrustManager", "BadHostnameVerifier",
-            "SSLSocketFactory", "InsecureBaseConfiguration", "WorldReadableFiles", "WorldWriteableFiles",
-            "SetWorldReadable", "SetWorldWritable", "AllowBackup", "DataExtractionRules",
-            "HardcodedText", "ContentDescription", "IconMissingDensityFolder", "MonochromeLauncherIcon",
-            "MissingApplicationIcon", "InvalidVectorPath", "VectorPath", "UnusedResources",
-            "UnusedAttribute", "UnrememberedMutableState", "RememberReturnType", "ModifierParameter",
-            "ComposableNaming", "AutoboxingStateCreation", "MutableCollectionMutableState", "UsingMaterialAndMaterial3Libraries",
-            "StopShip", "ShowToast", "MissingSuperCall", "WrongCall",
-            "WrongThread", "ParcelCreator", "GetInstance", "CheckResult",
-            "Recycle", "CommitPrefEdits", "StaticFieldLeak", "HandlerLeak",
-            "DrawAllocation", "DefaultLocale", "Deprecated", "GradleDependency",
-            "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi", "SmallSp",
-            "SpUsage", "RtlHardcoded", "LabelFor", "KeyboardInaccessibleWidget",
-            "ServiceCast", "ViewConstructor", "PrivateApi", "SecureRandom",
-            "HardwareIds", "SdCardPath", "SetJavaScriptEnabled", "AuthLeak",
-            "BidiSpoofing", "DefaultEncoding", "Wakelock", "WakelockTimeout",
-            "SimpleDateFormat", "SetTextI18n", "ClickableViewAccessibility", "VisibleForTests",
-            "ResourceType", "InflateParams", "MergeMarker", "CustomSplashScreen",
-            "OnClick", "UnknownId", "MissingInflatedId", "WrongViewCast",
-            "DuplicateIncludedIds", "ResourceCycle", "LibraryCustomView", "MissingLeanbackLauncher",
-            "ImpliedTouchscreenHardware", "PermissionImpliesUnsupportedChromeOsHardware", "UnsupportedChromeOsCameraSystemFeature", "CleartextTraffic",
-            "NetworkSecurityConfig", "AddJavascriptInterface", "JavascriptInterface", "IconColors",
-            "IconExpectedSize", "IconLauncherShape", "IconNoDpi", "IconDensities",
-            "IconDuplicates", "IconXmlAndPng", "TypographyDashes", "TypographyQuotes",
-            "TypographyEllipsis", "PluralsCandidate", "StringEscaping", "RelativeOverlap",
-            "UselessLeaf", "ManifestOrder", "DuplicateUsesFeature", "UsesMinSdkAttributes",
-            "WrongManifestParent", "DuplicateUsesPermission", "ProtectedPermissions", "Override",
-            "GradleCompatible", "MissingVersion", "LibraryManifestOverride", "ExportedPreferenceActivity",
-            "WorldReadable", "WorldWriteable",
-        )
     }
 }
 
@@ -134,5 +97,23 @@ dependencies {
 tasks.configureEach {
     if (name == "testDebugUnitTest") {
         dependsOn("lintDebug")
+    }
+}
+
+// DIAGNOSTIC ONLY: CI logs are unreachable from the fixing agent, so emit
+// lint error issue ids as GitHub Actions annotations (visible on the job
+// page) when the build finishes. Removed once the lint errors are fixed.
+gradle.buildFinished {
+    val report = layout.buildDirectory.file("reports/lint-results-debug.xml").get().asFile
+    if (report.exists()) {
+        val text = report.readText()
+        val issues = Regex("""<issue\s+id="([^"]+)"\s+severity="(Error|Fatal)"""")
+            .findAll(text).map { it.groupValues[1] }.toList()
+        println("::error title=LintSummary::lint errors=" + issues.size + " ids=" + issues.distinct().joinToString(","))
+        issues.distinct().forEach { id ->
+            println("::error title=LintCheck::" + id + " x" + issues.count { it == id })
+        }
+    } else {
+        println("::error title=LintSummary::no lint report found")
     }
 }
