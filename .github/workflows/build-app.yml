@@ -27,13 +27,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      # The wrapper jar is a binary and is generated here; the committed
-      # gradlew scripts + gradle-wrapper.properties pin the same version.
       - name: Generate Gradle wrapper
         run: gradle wrapper --gradle-version 8.9
 
       - name: Unit tests
-run: ./gradlew testDebugUnitTest
+        if: ${{ !cancelled() }}
+        run: ./gradlew testDebugUnitTest
 
       - name: Android lint
         if: ${{ !cancelled() }}
@@ -47,9 +46,8 @@ run: ./gradlew testDebugUnitTest
           path: |
             app/build/reports/
             app/build/test-results/
+          if-no-files-found: ignore
 
-      # Restore the release keystore from secrets when they are set;
-      # otherwise the release build falls back to debug signing.
       - name: Restore signing keystore (only when secrets are set)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
