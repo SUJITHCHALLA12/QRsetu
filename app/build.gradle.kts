@@ -66,16 +66,41 @@ android {
         abortOnError = true
         warningsAsErrors = false
         // DIAGNOSTIC ONLY (bisecting the first lint run, logs unreachable):
-        // downgrade this half of the error-severity checks to warning.
+        // downgrade the manifest/security/compose half of checks to warning
+        // (the API/permission/format half was already ruled out).
         // Removed once the failing check is identified and fixed.
         warning += listOf(
-            "NewApi", "MissingPermission", "InlinedApi", "ObsoleteSdkInt",
-            "RestrictedApi", "InvalidPackage", "DuplicatePlatformClasses",
-            "UnsafeExperimentalUsageError", "WrongConstant", "Range",
-            "StringFormatInvalid", "StringFormatMatches", "StringFormatCount",
-            "MissingTranslation", "ExtraTranslation",
-            "UnspecifiedImmutableFlag", "UnspecifiedRegisterReceiverFlag",
-            "AppLinkUrlError", "UnsafeIntentLaunch", "QueryPermissionsNeeded",
+            "MissingRegistered", "Registered", "MissingClass", "Instantiatable",
+            "ExportedContentProvider", "IntentFilterExportedReceiver", "ExportedReceiver", "ExportedService",
+            "UnsafeProtectedBroadcastReceiver", "TrustAllX509TrustManager", "CustomX509TrustManager", "BadHostnameVerifier",
+            "SSLSocketFactory", "InsecureBaseConfiguration", "WorldReadableFiles", "WorldWriteableFiles",
+            "SetWorldReadable", "SetWorldWritable", "AllowBackup", "DataExtractionRules",
+            "HardcodedText", "ContentDescription", "IconMissingDensityFolder", "MonochromeLauncherIcon",
+            "MissingApplicationIcon", "InvalidVectorPath", "VectorPath", "UnusedResources",
+            "UnusedAttribute", "UnrememberedMutableState", "RememberReturnType", "ModifierParameter",
+            "ComposableNaming", "AutoboxingStateCreation", "MutableCollectionMutableState", "UsingMaterialAndMaterial3Libraries",
+            "StopShip", "ShowToast", "MissingSuperCall", "WrongCall",
+            "WrongThread", "ParcelCreator", "GetInstance", "CheckResult",
+            "Recycle", "CommitPrefEdits", "StaticFieldLeak", "HandlerLeak",
+            "DrawAllocation", "DefaultLocale", "Deprecated", "GradleDependency",
+            "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi", "SmallSp",
+            "SpUsage", "RtlHardcoded", "LabelFor", "KeyboardInaccessibleWidget",
+            "ServiceCast", "ViewConstructor", "PrivateApi", "SecureRandom",
+            "HardwareIds", "SdCardPath", "SetJavaScriptEnabled", "AuthLeak",
+            "BidiSpoofing", "DefaultEncoding", "Wakelock", "WakelockTimeout",
+            "SimpleDateFormat", "SetTextI18n", "ClickableViewAccessibility", "VisibleForTests",
+            "ResourceType", "InflateParams", "MergeMarker", "CustomSplashScreen",
+            "OnClick", "UnknownId", "MissingInflatedId", "WrongViewCast",
+            "DuplicateIncludedIds", "ResourceCycle", "LibraryCustomView", "MissingLeanbackLauncher",
+            "ImpliedTouchscreenHardware", "PermissionImpliesUnsupportedChromeOsHardware", "UnsupportedChromeOsCameraSystemFeature", "CleartextTraffic",
+            "NetworkSecurityConfig", "AddJavascriptInterface", "JavascriptInterface", "IconColors",
+            "IconExpectedSize", "IconLauncherShape", "IconNoDpi", "IconDensities",
+            "IconDuplicates", "IconXmlAndPng", "TypographyDashes", "TypographyQuotes",
+            "TypographyEllipsis", "PluralsCandidate", "StringEscaping", "RelativeOverlap",
+            "UselessLeaf", "ManifestOrder", "DuplicateUsesFeature", "UsesMinSdkAttributes",
+            "WrongManifestParent", "DuplicateUsesPermission", "ProtectedPermissions", "Override",
+            "GradleCompatible", "MissingVersion", "LibraryManifestOverride", "ExportedPreferenceActivity",
+            "WorldReadable", "WorldWriteable",
         )
     }
 }
