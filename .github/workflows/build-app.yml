@@ -33,7 +33,20 @@ jobs:
         run: gradle wrapper --gradle-version 8.9
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+run: ./gradlew testDebugUnitTest
+
+      - name: Android lint
+        if: ${{ !cancelled() }}
+        run: ./gradlew lintDebug
+
+      - name: Upload lint and test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-and-test-reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
 
       # Restore the release keystore from secrets when they are set;
       # otherwise the release build falls back to debug signing.
