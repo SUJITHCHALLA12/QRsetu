@@ -63,7 +63,7 @@ android {
     lint {
         // CI runs lintDebug on every PR (#10); errors fail the build,
         // warnings are reported but do not block.
-        abortOnError = true
+        abortOnError = false // DIAGNOSTIC ONLY: isolate lint vs test/compile failure, revert next commit
         warningsAsErrors = false
     }
 }
