@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -73,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -273,7 +275,7 @@ private fun QRsetuApp(modifier: Modifier = Modifier) {
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { liveRegion = LiveRegionMode.Polite },
+                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             ) {
                 Text(
                     s.text,
@@ -355,7 +357,7 @@ private fun QRsetuApp(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            Text(link, color = Muted, fontSize = 12.sp)
+            SelectionContainer { Text(link, color = Muted, fontSize = 12.sp) }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
@@ -435,7 +437,7 @@ private fun QRsetuApp(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable(onClickLabel = "Load this conversion") {
+                        .clickable(role = Role.Button, onClickLabel = "Load this conversion") {
                             pa = entry.pa; pn = entry.pn; am = entry.am; tn = entry.tn
                             status = Status("Loaded from history.", true)
                         },
@@ -529,13 +531,12 @@ private fun ScannerScreen(
     Box(
         modifier
             .fillMaxSize()
-            .background(Color.Black)
-            .semantics {
-                contentDescription = "Camera preview. Point the camera at a payment QR code."
-            },
+            .background(Color.Black),
     ) {
         AndroidView(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().semantics {
+                contentDescription = "Camera preview. Point the camera at a payment QR code."
+            },
             factory = { ctx ->
                 val previewView = PreviewView(ctx)
                 val providerFuture = ProcessCameraProvider.getInstance(ctx)
