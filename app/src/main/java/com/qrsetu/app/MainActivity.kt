@@ -124,6 +124,7 @@ class MainActivity : ComponentActivity() {
 
 private data class Status(val text: String, val ok: Boolean)
 
+@OptIn(ExperimentalGetImage::class)
 @Composable
 private fun QRsetuApp(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -501,6 +502,7 @@ private fun decodeGalleryImage(context: Context, uri: Uri, onResult: (String?) -
     }
 }
 
+@ExperimentalGetImage
 @OptIn(ExperimentalGetImage::class)
 @Composable
 private fun ScannerScreen(

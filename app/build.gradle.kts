@@ -100,20 +100,3 @@ tasks.configureEach {
     }
 }
 
-// DIAGNOSTIC ONLY: CI logs are unreachable from the fixing agent, so emit
-// lint error issue ids as GitHub Actions annotations (visible on the job
-// page) when the build finishes. Removed once the lint errors are fixed.
-gradle.buildFinished {
-    val report = layout.buildDirectory.file("reports/lint-results-debug.xml").get().asFile
-    if (report.exists()) {
-        val text = report.readText()
-        val issues = Regex("""<issue\s+id="([^"]+)"\s+severity="(Error|Fatal)"""")
-            .findAll(text).map { it.groupValues[1] }.toList()
-        println("::error title=LintSummary::lint errors=" + issues.size + " ids=" + issues.distinct().joinToString(","))
-        issues.distinct().forEach { id ->
-            println("::error title=LintCheck::" + id + " x" + issues.count { it == id })
-        }
-    } else {
-        println("::error title=LintSummary::no lint report found")
-    }
-}
