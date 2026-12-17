@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -69,10 +70,11 @@ fun shareCardBitmap(qr: Bitmap, pn: String, pa: String, am: String): Bitmap {
     paint.textSize = 44f
     canvas.drawText(pa, w / 2f, y, paint)
     y += 66f
-    if (am.isNotBlank()) {
+    val displayAmount = formatAmountDisplay(am)
+    if (displayAmount != null) {
         paint.typeface = Typeface.DEFAULT_BOLD
         paint.textSize = 50f
-        canvas.drawText("₹$am", w / 2f, y, paint)
+        canvas.drawText("₹$displayAmount", w / 2f, y, paint)
     }
     return bmp
 }
@@ -98,26 +100,48 @@ fun shareQrImage(context: Context, bitmap: Bitmap) {
     context.startActivity(Intent.createChooser(intent, "Share UPI QR"))
 }
 
-/** Saves to Pictures/QRsetu. Returns true on success. */
+/**
+ * Saves to Pictures/QRsetu. Returns true on success.
+ *
+ * On Android 10+ this goes through MediaStore (no permission needed).
+ * DISPLAY_NAME / RELATIVE_PATH are API 29 columns, so they are only set
+ * inside the Q guard — referencing them unguarded is a lint NewApi error
+ * at minSdk 26. On older versions MediaStore inserts need
+ * WRITE_EXTERNAL_STORAGE, so instead the PNG goes to the app-specific
+ * Pictures directory (no permission) and is handed to the media scanner
+ * so gallery apps can still find it.
+ */
 fun saveQrToGallery(context: Context, bitmap: Bitmap): Boolean {
     return try {
         val name = "qrsetu-${System.currentTimeMillis()}.png"
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
                 put(
                     MediaStore.Images.Media.RELATIVE_PATH,
                     Environment.DIRECTORY_PICTURES + "/QRsetu",
                 )
             }
+            val uri = context.contentResolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values,
+            ) ?: return false
+            context.contentResolver.openOutputStream(uri)?.use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            } ?: return false
+        } else {
+            val dir = File(
+                context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
+                "QRsetu",
+            ).apply { mkdirs() }
+            val file = File(dir, name)
+            FileOutputStream(file).use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+            MediaScannerConnection.scanFile(
+                context, arrayOf(file.absolutePath), arrayOf("image/png"), null,
+            )
         }
-        val uri = context.contentResolver.insert(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values,
-        ) ?: return false
-        context.contentResolver.openOutputStream(uri)?.use {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-        } ?: return false
         true
     } catch (_: Exception) {
         false

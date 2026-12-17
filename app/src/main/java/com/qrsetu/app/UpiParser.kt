@@ -1,6 +1,7 @@
 package com.qrsetu.app
 
 import java.net.URLDecoder
+import java.util.Locale
 import java.nio.charset.StandardCharsets
 
 /**
@@ -159,7 +160,7 @@ private fun encodeComponent(s: String): String {
     for (b in s.toByteArray(StandardCharsets.UTF_8)) {
         val c = b.toInt().toChar()
         if (c in unreserved) sb.append(c)
-        else sb.append("%%%02X".format(b.toInt() and 0xFF))
+        else sb.append(String.format(Locale.ROOT, "%%%02X", b.toInt() and 0xFF))
     }
     return sb.toString()
 }
@@ -167,7 +168,11 @@ private fun encodeComponent(s: String): String {
 /**
  * Builds the standard UPI link from the (possibly edited) fields, exactly
  * like the original buildLink: pa first, pn when present, am formatted to
- * two decimals when numeric, cu=INR always, tn when present.
+ * two decimals, cu=INR always, tn when present.
+ *
+ * A non-empty amount that fails [amountError] builds nothing (returns ""),
+ * so no caller can generate a QR from bad input (#9); the UI shows the
+ * inline error instead. Empty amount stays an open-amount link.
  */
 fun buildUpiLink(pa: String, pn: String = "", am: String = "", tn: String = ""): String {
     val paT = pa.trim()
@@ -176,9 +181,9 @@ fun buildUpiLink(pa: String, pn: String = "", am: String = "", tn: String = ""):
     val pnT = pn.trim()
     if (pnT.isNotEmpty()) parts.add("pn=${encodeComponent(pnT)}")
     val amT = am.trim()
-    val amValue = amT.toDoubleOrNull()
-    if (amT.isNotEmpty() && amValue != null) {
-        parts.add("am=${encodeComponent("%.2f".format(java.util.Locale.US, amValue))}")
+    if (amT.isNotEmpty()) {
+        val normalized = normalizedAmount(amT) ?: return ""
+        parts.add("am=${encodeComponent(normalized)}")
     }
     parts.add("cu=INR")
     val tnT = tn.trim()
