@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- CameraX ImageProxy.getImage() is opt-in (ExperimentalGetImage).
+         QRsetu deliberately uses it for ML Kit scanning; opt in project-wide
+         so lint accepts the call sites instead of erroring on each one. -->
+    <issue id="UnsafeOptInUsageError">
+        <option name="opt-in" value="androidx.camera.core.ExperimentalGetImage" />
+    </issue>
+</lint>

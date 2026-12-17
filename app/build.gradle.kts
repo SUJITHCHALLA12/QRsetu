@@ -101,19 +101,3 @@ tasks.configureEach {
 }
 
 
-// DIAGNOSTIC ONLY: emit lint error ids as Actions annotations. Removed after fix.
-gradle.buildFinished {
-    val report = layout.buildDirectory.file("reports/lint-results-debug.xml").get().asFile
-    if (report.exists()) {
-        val text = report.readText()
-        val issues = Regex("""<issue\s+id="([^"]+)"\s+severity="(Error|Fatal)"""")
-            .findAll(text).map { it.groupValues[1] }.toList()
-        println("::error title=LintSummary::lint errors=" + issues.size + " ids=" + issues.distinct().joinToString(","))
-        // also dump first issue locations
-        Regex("""<location file="([^"]+)" line="(\d+)"""").findAll(text).take(5).forEach {
-            println("::error title=LintLoc::" + it.groupValues[1].substringAfterLast("/") + ":" + it.groupValues[2])
-        }
-    } else {
-        println("::error title=LintSummary::no lint report found")
-    }
-}
