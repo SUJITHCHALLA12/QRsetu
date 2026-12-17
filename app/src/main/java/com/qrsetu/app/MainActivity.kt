@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
 private data class Status(val text: String, val ok: Boolean)
 
 @Composable
-private fun QRsetuApp() {
+private fun QRsetuApp(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val historyStore = remember { HistoryStore(context) }
 
@@ -209,7 +209,7 @@ private fun QRsetuApp() {
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
@@ -503,7 +503,11 @@ private fun decodeGalleryImage(context: Context, uri: Uri, onResult: (String?) -
 
 @OptIn(ExperimentalGetImage::class)
 @Composable
-private fun ScannerScreen(onResult: (String) -> Unit, onClose: () -> Unit) {
+private fun ScannerScreen(
+    onResult: (String) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val executor = remember { Executors.newSingleThreadExecutor() }
     val scanner = remember { BarcodeScanning.getClient() }
@@ -521,7 +525,7 @@ private fun ScannerScreen(onResult: (String) -> Unit, onClose: () -> Unit) {
     }
 
     Box(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(Color.Black)
             .semantics {

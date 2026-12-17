@@ -1,6 +1,7 @@
 package com.qrsetu.app
 
 import java.net.URLDecoder
+import java.util.Locale
 import java.nio.charset.StandardCharsets
 
 /**
@@ -159,7 +160,7 @@ private fun encodeComponent(s: String): String {
     for (b in s.toByteArray(StandardCharsets.UTF_8)) {
         val c = b.toInt().toChar()
         if (c in unreserved) sb.append(c)
-        else sb.append("%%%02X".format(b.toInt() and 0xFF))
+        else sb.append(String.format(Locale.ROOT, "%%%02X", b.toInt() and 0xFF))
     }
     return sb.toString()
 }
